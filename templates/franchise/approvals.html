@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aprovações - {{ franchise.name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .app-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 280px; background: white; box-shadow: 2px 0 10px rgba(0,0,0,0.1); position: fixed; height: 100vh; overflow-y: auto; z-index: 100; }
+        .sidebar-header { padding: 25px; text-align: center; border-bottom: 1px solid #eee; }
+        .sidebar-header h2 { color: #333; font-size: 22px; }
+        .sidebar-header h2 span { color: #667eea; }
+        .franchise-info-sidebar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 15px; padding: 15px; border-radius: 12px; text-align: center; }
+        .franchise-info-sidebar .franchise-name { color: white; font-weight: bold; font-size: 16px; }
+        .nav-menu { flex: 1; padding: 15px; }
+        .nav-item { display: flex; align-items: center; padding: 12px 15px; margin-bottom: 8px; border-radius: 10px; color: #555; text-decoration: none; transition: all 0.3s; }
+        .nav-item:hover { background: #f0f0f0; }
+        .nav-item.active { background: #667eea; color: white; }
+        .nav-item .nav-icon { width: 24px; margin-right: 12px; font-size: 18px; }
+        .sidebar-footer { padding: 20px; border-top: 1px solid #eee; }
+        .btn-logout { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; background: #ef4444; color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 14px; }
+        .main-content { flex: 1; margin-left: 280px; padding: 20px; }
+        .header { background: white; border-radius: 15px; padding: 20px 30px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .header h1 { color: #333; font-size: 24px; }
+        .alert { padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+        .alert-success { background: #d1fae5; color: #065f46; }
+        .alert-error { background: #fee2e2; color: #991b1b; }
+        .alert-info { background: #dbeafe; color: #1e40af; }
+        .card { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 25px; }
+        .card h2 { color: #333; margin-bottom: 15px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+        .count-badge { background: #f59e0b; color: white; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 13px; }
+        th { background: #f8f9fa; color: #333; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+        .btn { padding: 8px 18px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; display: inline-block; }
+        .btn-approve { background: #10b981; color: white; }
+        .btn-approve:hover { background: #059669; }
+        .btn-reject { background: #ef4444; color: white; }
+        .btn-reject:hover { background: #dc2626; }
+        .btn-back { color: #667eea; text-decoration: none; font-weight: 600; display: inline-block; margin-bottom: 15px; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .empty-state { text-align: center; padding: 30px; color: #999; }
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .sidebar-header h2, .franchise-info-sidebar, .nav-item span, .sidebar-footer span { display: none; }
+            .main-content { margin-left: 60px; padding: 10px; }
+            .nav-item { justify-content: center; padding: 12px; }
+            .nav-item .nav-icon { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="sidebar-header"><h2>METY <span>Franquia</span></h2></div>
+            <div class="franchise-info-sidebar"><div class="franchise-name">{{ franchise.name }}</div></div>
+            <div class="nav-menu">
+                <a href="/api/franchises/dashboard/" class="nav-item"><span class="nav-icon">📊</span> <span>Dashboard</span></a>
+                <a href="/api/franchises/drivers/" class="nav-item"><span class="nav-icon">👥</span> <span>Motoristas</span></a>
+                <a href="/api/franchises/vehicles/" class="nav-item"><span class="nav-icon">🚗</span> <span>Veículos</span></a>
+                {% if user_role == 'ADMIN' or user_role == 'OWNER' %}
+                <a href="/api/franchises/approvals/" class="nav-item active"><span class="nav-icon">✅</span> <span>Aprovações</span></a>
+                <a href="/api/franchises/users/" class="nav-item"><span class="nav-icon">👤</span> <span>Usuários</span></a>
+                <a href="/api/franchises/financial/" class="nav-item"><span class="nav-icon">💰</span> <span>Financeiro</span></a>
+                {% endif %}
+                <a href="/api/franchises/associate/" class="nav-item"><span class="nav-icon">🔗</span> <span>Associar</span></a>
+            </div>
+            <div class="sidebar-footer">
+                <form action="/api/franchises/logout/" method="post">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                    <button type="submit" class="btn-logout">🚪 <span>Sair</span></button>
+                </form>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <a href="/api/franchises/dashboard/" class="btn-back">← Voltar</a>
+            <div class="header"><h1>✅ Aprovações Pendentes</h1></div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% else %}alert-info{% endif %}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- MOTORISTAS PENDENTES -->
+            <div class="card">
+                <h2>👥 Motoristas Pendentes <span class="count-badge">{{ pending_drivers_count }}</span></h2>
+                {% if pending_drivers %}
+                <table>
+                    <thead><tr><th>Nome</th><th>Telefone</th><th>Data</th><th>Ações</th></tr></thead>
+                    <tbody>
+                        {% for d in pending_drivers %}
+                        <tr>
+                            <td><strong>{{ d.full_name }}</strong></td>
+                            <td>{{ d.phone }}</td>
+                            <td>{{ d.franchise_profile.created_at|date:'d/m/Y H:i' }}</td>
+                            <td>
+                                <a href="/api/franchises/approvals/driver/{{ d.id }}/approve/" class="btn btn-approve">✅ Aprovar</a>
+                                <a href="/api/franchises/approvals/driver/{{ d.id }}/reject/?reason=Documentação incompleta" class="btn btn-reject" onclick="return confirm('Rejeitar motorista?')">❌ Rejeitar</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state"><p>✅ Nenhum motorista pendente.</p></div>
+                {% endif %}
+            </div>
+
+            <!-- VEÍCULOS PENDENTES -->
+            <div class="card">
+                <h2>🚗 Veículos Pendentes <span class="count-badge">{{ pending_vehicles_count }}</span></h2>
+                {% if pending_vehicles %}
+                <table>
+                    <thead><tr><th>Placa</th><th>Marca/Modelo</th><th>Categoria</th><th>Data</th><th>Ações</th></tr></thead>
+                    <tbody>
+                        {% for v in pending_vehicles %}
+                        <tr>
+                            <td><strong>{{ v.plate_number }}</strong></td>
+                            <td>{{ v.brand }} {{ v.model }}</td>
+                            <td>{{ v.get_category_display }}</td>
+                            <td>{{ v.created_at|date:'d/m/Y H:i' }}</td>
+                            <td>
+                                <a href="/api/franchises/approvals/vehicle/{{ v.id }}/approve/" class="btn btn-approve">✅ Aprovar</a>
+                                <a href="/api/franchises/approvals/vehicle/{{ v.id }}/reject/" class="btn btn-reject" onclick="return confirm('Rejeitar veículo?')">❌ Rejeitar</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state"><p>✅ Nenhum veículo pendente.</p></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

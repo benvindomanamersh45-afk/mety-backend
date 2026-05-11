@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katokampos - API</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 600px;
+            margin: 20px;
+        }
+        h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+        .badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .links {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+        .link-card {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 15px;
+            width: 200px;
+            text-decoration: none;
+            color: white;
+            transition: transform 0.3s, background 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .link-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.25);
+        }
+        .link-card i {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        .link-card h3 {
+            margin: 10px 0;
+            font-size: 20px;
+        }
+        .link-card p {
+            margin: 0;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+        .footer {
+            margin-top: 40px;
+            opacity: 0.7;
+            font-size: 14px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="badge">🚀 KATOKAMPOS API</div>
+        <h1>Backend METY Pro</h1>
+        <p class="subtitle">Sistema de transporte para Lunda Sul</p>
+        
+        <div class="links">
+            <a href="/admin/" class="link-card">
+                <i class="fas fa-cog"></i>
+                <h3>Admin</h3>
+                <p>Painel administrativo</p>
+            </a>
+            <a href="/api/" class="link-card">
+                <i class="fas fa-code"></i>
+                <h3>API</h3>
+                <p>Endpoints da API</p>
+            </a>
+            <a href="/api/municipalities/" class="link-card">
+                <i class="fas fa-city"></i>
+                <h3>Municípios</h3>
+                <p>Lista de municípios</p>
+            </a>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 Katokampos - Todos os direitos reservados</p>
+            <p style="margin-top: 10px; font-size: 12px;">
+                <i class="fas fa-database"></i> Django 6.0.2 | 
+                <i class="fas fa-mobile-alt"></i> Flutter 3.x
+            </p>
+        </div>
+    </div>
+</body>
+</html>

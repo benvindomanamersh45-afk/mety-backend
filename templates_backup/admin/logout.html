@@ -1,0 +1,116 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    body.logout {
+        background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+    }
+    
+    #container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 450px;
+        width: 90%;
+        padding: 40px;
+        margin: 20px;
+        text-align: center;
+    }
+    
+    #header {
+        background: transparent;
+        color: #00b894;
+        padding: 0 0 20px 0;
+        border-bottom: 2px solid #00b894;
+        margin-bottom: 30px;
+    }
+    
+    #header h1 {
+        font-size: 28px;
+        font-weight: 800;
+        margin: 0;
+        color: #00b894;
+    }
+    
+    .logout-message {
+        margin: 30px 0;
+    }
+    
+    .logout-message i {
+        font-size: 60px;
+        color: #00b894;
+        background: rgba(0, 184, 148, 0.1);
+        padding: 20px;
+        border-radius: 50%;
+        margin-bottom: 20px;
+    }
+    
+    .logout-message h2 {
+        color: #333;
+        margin-bottom: 10px;
+    }
+    
+    .logout-message p {
+        color: #666;
+        font-size: 16px;
+    }
+    
+    .logout-actions {
+        margin-top: 30px;
+    }
+    
+    .logout-actions a {
+        display: inline-block;
+        background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        color: white;
+        text-decoration: none;
+        padding: 14px 40px;
+        border-radius: 50px;
+        font-size: 16px;
+        font-weight: 600;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .logout-actions a:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 184, 148, 0.3);
+    }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} logout{% endblock %}
+
+{% block usertools %}{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block nav-sidebar %}{% endblock %}
+
+{% block content-title %}{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <div class="logout-message">
+        <i class="fas fa-check-circle"></i>
+        <h2>Logout realizado com sucesso!</h2>
+        <p>Você foi desconectado do sistema Katokampos.</p>
+    </div>
+    
+    <div class="logout-actions">
+        <a href="{% url 'admin_login' %}">
+            <i class="fas fa-sign-in-alt"></i> Fazer login novamente
+        </a>
+    </div>
+</div>
+{% endblock %}

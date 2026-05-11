@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Associar Motorista e Veículo - {{ franchise.name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+        
+        .header h1 span {
+            color: #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-secondary {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-error {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            color: #10b981;
+        }
+        
+        .info-box {
+            background: #e0e7ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box h3 {
+            color: #4f46e5;
+            margin-bottom: 10px;
+        }
+        
+        .info-box ul {
+            margin-left: 20px;
+            color: #666;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 20px 0 10px 0;
+            color: #333;
+        }
+        
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .list-item:last-child {
+            border-bottom: none;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 12px;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>Associar <span>Motorista</span> e <span>Veículo</span></h1>
+                <p>{{ franchise.name }}</p>
+            </div>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <div class="info-box">
+                <h3>ℹ️ Como funciona?</h3>
+                <ul>
+                    <li>Um motorista só pode ter UM veículo por vez</li>
+                    <li>Um veículo só pode ter UM motorista por vez</li>
+                    <li>Ao desativar um motorista, o veículo volta para a frota</li>
+                    <li>Ao desativar um veículo, o motorista é desativado</li>
+                </ul>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label>Selecione o Motorista (sem veículo)</label>
+                    <select name="driver_id" required>
+                        <option value="">-- Selecione um motorista --</option>
+                        {% for driver in drivers_without_vehicle %}
+                            <option value="{{ driver.id }}">{{ driver.full_name }} - {{ driver.phone }}</option>
+                        {% empty %}
+                            <option disabled>Todos os motoristas já possuem veículo</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Selecione o Veículo (sem motorista)</label>
+                    <select name="vehicle_id" required>
+                        <option value="">-- Selecione um veículo --</option>
+                        {% for vehicle in vehicles_without_driver %}
+                            <option value="{{ vehicle.id }}">{{ vehicle.plate_number }} - {{ vehicle.brand }} {{ vehicle.model }}</option>
+                        {% empty %}
+                            <option disabled>Todos os veículos já possuem motorista</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-primary">Associar</button>
+                
+                <a href="/api/franchises/dashboard/" class="btn-secondary">← Voltar para Dashboard</a>
+            </form>
+            
+            <div class="section-title">📊 Associações Atuais</div>
+            
+            {% if drivers_without_vehicle and vehicles_without_driver %}
+                <div class="info-box">
+                    <p>✅ <strong>{{ drivers_without_vehicle|length }}</strong> motoristas disponíveis para associação</p>
+                    <p>✅ <strong>{{ vehicles_without_driver|length }}</strong> veículos disponíveis para associação</p>
+                </div>
+            {% else %}
+                <div class="alert alert-error">
+                    {% if not drivers_without_vehicle %}
+                        <p>⚠️ Todos os motoristas já estão associados a um veículo.</p>
+                    {% endif %}
+                    {% if not vehicles_without_driver %}
+                        <p>⚠️ Todos os veículos já estão associados a um motorista.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

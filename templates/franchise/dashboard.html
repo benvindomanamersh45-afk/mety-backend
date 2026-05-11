@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Franqueado - {{ franchise.name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .app-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 280px; background: white; box-shadow: 2px 0 10px rgba(0,0,0,0.1); display: flex; flex-direction: column; position: fixed; height: 100vh; overflow-y: auto; z-index: 100; }
+        .sidebar-header { padding: 25px; text-align: center; border-bottom: 1px solid #eee; }
+        .sidebar-header h2 { color: #333; font-size: 22px; }
+        .sidebar-header h2 span { color: #667eea; }
+        .sidebar-header p { color: #666; font-size: 12px; margin-top: 5px; }
+        .franchise-info-sidebar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 15px; padding: 15px; border-radius: 12px; text-align: center; }
+        .franchise-info-sidebar .franchise-name { color: white; font-weight: bold; font-size: 16px; }
+        .franchise-info-sidebar .franchise-status { background: rgba(255,255,255,0.2); display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; margin-top: 8px; color: white; }
+        .nav-menu { flex: 1; padding: 15px; }
+        .nav-item { display: flex; align-items: center; padding: 12px 15px; margin-bottom: 8px; border-radius: 10px; color: #555; text-decoration: none; transition: all 0.3s; }
+        .nav-item:hover { background: #f0f0f0; }
+        .nav-item.active { background: #667eea; color: white; }
+        .nav-item .nav-icon { width: 24px; margin-right: 12px; font-size: 18px; }
+        .sidebar-footer { padding: 20px; border-top: 1px solid #eee; }
+        .btn-logout-sidebar { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; background: #ef4444; color: white; border: none; border-radius: 10px; text-decoration: none; cursor: pointer; font-size: 14px; }
+        .btn-logout-sidebar:hover { background: #dc2626; }
+        .main-content { flex: 1; margin-left: 280px; padding: 20px; }
+        .header { background: white; border-radius: 15px; padding: 20px 30px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .header h1 { color: #333; font-size: 24px; }
+        .header h1 span { color: #667eea; }
+        .live-indicator { display: flex; align-items: center; gap: 8px; background: #f0fdf4; padding: 8px 16px; border-radius: 20px; font-size: 13px; color: #166534; }
+        .live-dot { width: 10px; height: 10px; background: #22c55e; border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
+        .last-update { font-size: 11px; color: #999; margin-left: 10px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: transform 0.3s; text-decoration: none; display: block; cursor: pointer; position: relative; overflow: hidden; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+        .stat-card.drivers::before { background: #3b82f6; }
+        .stat-card.vehicles::before { background: #8b5cf6; }
+        .stat-card.trips::before { background: #f59e0b; }
+        .stat-card.earnings::before { background: #10b981; }
+        .stat-card.active-trips::before { background: #ef4444; }
+        .stat-title { font-size: 13px; color: #666; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-value { font-size: 28px; font-weight: bold; color: #333; }
+        .stat-sub { font-size: 12px; color: #999; margin-top: 4px; }
+        .section-title { font-size: 18px; font-weight: 600; color: white; margin: 25px 0 15px 0; display: flex; justify-content: space-between; align-items: center; }
+        .section-card { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 13px; }
+        th { background: #f8f9fa; color: #333; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+        tr:hover { background: #f8f9fa; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .badge-requested { background: #dbeafe; color: #1e40af; }
+        .badge-accepted { background: #ede9fe; color: #6d28d9; }
+        .badge-started { background: #fef3c7; color: #92400e; }
+        .badge-completed { background: #d1fae5; color: #065f46; }
+        .badge-cancelled { background: #fee2e2; color: #991b1b; }
+        .badge-arrived { background: #e0e7ff; color: #3730a3; }
+        .empty-state { text-align: center; padding: 40px; color: #999; }
+        .empty-icon { font-size: 48px; margin-bottom: 15px; }
+        .action-buttons { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .action-card { background: white; border-radius: 15px; padding: 20px; text-align: center; text-decoration: none; flex: 1; min-width: 140px; transition: all 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.1); color: #333; }
+        .action-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .action-icon { font-size: 28px; margin-bottom: 8px; }
+        .action-title { font-size: 13px; font-weight: 600; }
+        .alert-flash { position: fixed; top: 20px; right: 20px; background: #f59e0b; color: white; padding: 15px 25px; border-radius: 10px; font-weight: bold; z-index: 1000; display: none; animation: slideIn 0.5s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .badge-notification { background: #f59e0b; color: white; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-left: auto; }
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .sidebar-header h2, .sidebar-header p, .franchise-info-sidebar, .nav-item span, .sidebar-footer span { display: none; }
+            .main-content { margin-left: 60px; padding: 10px; }
+            .nav-item { justify-content: center; padding: 12px; }
+            .nav-item .nav-icon { margin-right: 0; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .stat-value { font-size: 22px; }
+            table { font-size: 11px; }
+            th, td { padding: 6px; }
+            .header h1 { font-size: 18px; }
+            .action-buttons { gap: 8px; }
+            .action-card { min-width: 100px; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="alert-flash" id="alertFlash">🚗 Nova viagem solicitada!</div>
+
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>METY <span>Franquia</span></h2>
+                <p>Painel de Controle</p>
+            </div>
+            <div class="franchise-info-sidebar">
+                <div class="franchise-name">{{ franchise.name }}</div>
+                <div class="franchise-status" id="franchiseStatus">{{ franchise.get_status_display }}</div>
+            </div>
+            <div class="nav-menu">
+                <a href="/api/franchises/dashboard/" class="nav-item active">
+                    <span class="nav-icon">📊</span> <span>Dashboard</span>
+                </a>
+                <a href="/api/franchises/drivers/" class="nav-item">
+                    <span class="nav-icon">👥</span> <span>Motoristas</span>
+                </a>
+                <a href="/api/franchises/vehicles/" class="nav-item">
+                    <span class="nav-icon">🚗</span> <span>Veículos</span>
+                </a>
+                
+                {% if user.franchise_profile.role == 'ADMIN' or user.franchise_profile.role == 'OWNER' %}
+                <a href="/api/franchises/approvals/" class="nav-item">
+                    <span class="nav-icon">✅</span> <span>Aprovações</span>
+                    {% with pending_drivers=franchise.get_pending_drivers_count pending_vehicles=franchise.get_pending_vehicles_count %}
+                    {% if pending_drivers > 0 or pending_vehicles > 0 %}
+                    <span class="badge-notification">{{ pending_drivers|add:pending_vehicles }}</span>
+                    {% endif %}
+                    {% endwith %}
+                </a>
+                <a href="/api/franchises/users/" class="nav-item">
+                    <span class="nav-icon">👤</span> <span>Usuários</span>
+                </a>
+                <a href="/api/franchises/financial/" class="nav-item">
+                    <span class="nav-icon">💰</span> <span>Financeiro</span>
+                </a>
+                {% endif %}
+                
+                {% if user.franchise_profile.role != 'VIEWER' %}
+                <a href="/api/franchises/associate/" class="nav-item">
+                    <span class="nav-icon">🔗</span> <span>Associar</span>
+                </a>
+                {% endif %}
+            </div>
+            <div class="sidebar-footer">
+                <form action="/api/franchises/logout/" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-logout-sidebar">🚪 <span>Sair do Sistema</span></button>
+                </form>
+            </div>
+        </div>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Painel do <span>Franqueado</span></h1>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div class="live-indicator">
+                        <div class="live-dot"></div>
+                        <span id="liveText">Ao Vivo</span>
+                        <span class="last-update" id="lastUpdate">Atualizado agora</span>
+                    </div>
+                    {% if user.franchise_profile.role != 'VIEWER' %}
+                    <a href="/api/franchises/drivers/create/" style="background: #667eea; color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-size: 13px;">+ Motorista</a>
+                    <a href="/api/franchises/vehicles/create/" style="background: #667eea; color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-size: 13px;">+ Veículo</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- CARDS DE ESTATÍSTICAS -->
+            <div class="stats-grid">
+                <a href="/api/franchises/drivers/" class="stat-card drivers">
+                    <div class="stat-title">Motoristas Ativos</div>
+                    <div class="stat-value" id="activeDrivers">-</div>
+                    <div class="stat-sub" id="totalDrivers">de - total</div>
+                </a>
+                <a href="/api/franchises/vehicles/" class="stat-card vehicles">
+                    <div class="stat-title">Veículos Disponíveis</div>
+                    <div class="stat-value" id="availableVehicles">-</div>
+                    <div class="stat-sub" id="totalVehicles">de - total</div>
+                </a>
+                <div class="stat-card active-trips">
+                    <div class="stat-title">Em Andamento</div>
+                    <div class="stat-value" id="activeTrips">-</div>
+                    <div class="stat-sub">agora</div>
+                </div>
+                <div class="stat-card trips">
+                    <div class="stat-title">Viagens Hoje</div>
+                    <div class="stat-value" id="todayCompleted">-</div>
+                    <div class="stat-sub" id="totalTodayTrips">de - total</div>
+                </div>
+                {% if user.franchise_profile.role == 'ADMIN' or user.franchise_profile.role == 'OWNER' %}
+                <a href="/api/franchises/financial/" class="stat-card earnings">
+                    <div class="stat-title">Ganhos Hoje</div>
+                    <div class="stat-value" id="todayEarnings">-</div>
+                    <div class="stat-sub">Kz</div>
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- VIAGENS EM ANDAMENTO -->
+            <div class="section-title">🚗 Viagens em Andamento <span style="font-size: 12px; opacity: 0.8;" id="activeCount">0 ativas</span></div>
+            <div class="section-card" id="activeTripsList">
+                <div class="empty-state"><div class="empty-icon">📭</div><p>Nenhuma viagem em andamento.</p></div>
+            </div>
+
+            <!-- ÚLTIMAS VIAGENS -->
+            <div class="section-title">✅ Últimas Viagens Concluídas</div>
+            <div class="section-card" id="recentTripsList">
+                <div class="empty-state"><div class="empty-icon">📋</div><p>Carregando...</p></div>
+            </div>
+
+            <!-- AÇÕES RÁPIDAS -->
+            <div class="section-title">⚡ Ações Rápidas</div>
+            <div class="action-buttons">
+                <a href="/api/franchises/drivers/" class="action-card"><div class="action-icon">👥</div><div class="action-title">Motoristas</div></a>
+                <a href="/api/franchises/vehicles/" class="action-card"><div class="action-icon">🚗</div><div class="action-title">Veículos</div></a>
+                {% if user.franchise_profile.role == 'ADMIN' or user.franchise_profile.role == 'OWNER' %}
+                <a href="/api/franchises/approvals/" class="action-card"><div class="action-icon">✅</div><div class="action-title">Aprovações</div></a>
+                <a href="/api/franchises/financial/" class="action-card"><div class="action-icon">💰</div><div class="action-title">Financeiro</div></a>
+                {% endif %}
+                {% if user.franchise_profile.role != 'VIEWER' %}
+                <a href="/api/franchises/drivers/create/" class="action-card"><div class="action-icon">➕</div><div class="action-title">Add Motorista</div></a>
+                <a href="/api/franchises/vehicles/create/" class="action-card"><div class="action-icon">➕</div><div class="action-title">Add Veículo</div></a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/franchises/';
+        const REFRESH_INTERVAL = 10000;
+        let previousActiveTrips = 0;
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        async function fetchAPI(endpoint) {
+            try {
+                const response = await fetch(API_URL + endpoint, {
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return response.json();
+            } catch (error) {
+                console.error('Erro:', error);
+                return null;
+            }
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'REQUESTED': '<span class="badge badge-requested">🔵 Solicitada</span>',
+                'ACCEPTED': '<span class="badge badge-accepted">🟣 Aceita</span>',
+                'ARRIVED': '<span class="badge badge-arrived">🔷 Chegou</span>',
+                'STARTED': '<span class="badge badge-started">🟡 Em andamento</span>',
+                'COMPLETED': '<span class="badge badge-completed">🟢 Concluída</span>',
+                'CANCELLED': '<span class="badge badge-cancelled">🔴 Cancelada</span>'
+            };
+            return badges[status] || `<span class="badge">${status}</span>`;
+        }
+
+        function formatPrice(price) {
+            return (price || 0).toLocaleString('pt-AO') + ' Kz';
+        }
+
+        async function refreshDashboard() {
+            const now = new Date();
+            document.getElementById('lastUpdate').textContent = `Atualizado ${now.toLocaleTimeString('pt-AO')}`;
+
+            const status = await fetchAPI('live-status/');
+            if (status) {
+                document.getElementById('activeDrivers').textContent = status.active_drivers || 0;
+                document.getElementById('totalDrivers').textContent = `de ${status.total_drivers || 0} total`;
+                document.getElementById('availableVehicles').textContent = status.available_vehicles || 0;
+                document.getElementById('totalVehicles').textContent = `de ${status.total_vehicles || 0} total`;
+                document.getElementById('activeTrips').textContent = status.active_trips || 0;
+                document.getElementById('todayCompleted').textContent = status.today_completed || 0;
+                document.getElementById('totalTodayTrips').textContent = `de ${status.total_trips_today || 0} total`;
+                
+                const earningsEl = document.getElementById('todayEarnings');
+                if (earningsEl) earningsEl.textContent = formatPrice(status.today_earnings);
+
+                if (status.active_trips > previousActiveTrips && previousActiveTrips > 0) {
+                    showAlert('🚗 Nova viagem solicitada!');
+                }
+                previousActiveTrips = status.active_trips;
+            }
+
+            const trips = await fetchAPI('live-trips/');
+            if (trips) {
+                const activeContainer = document.getElementById('activeTripsList');
+                document.getElementById('activeCount').textContent = `${trips.active_count || 0} ativas`;
+
+                if (trips.active_trips && trips.active_trips.length > 0) {
+                    let html = `<table><thead><tr><th>Hora</th><th>Passageiro</th><th>Motorista</th><th>Origem</th><th>Status</th><th>Valor</th></tr></thead><tbody>`;
+                    for (const t of trips.active_trips) {
+                        html += `<tr><td>${t.requested_at || '-'}</td><td>${t.passenger_name || '-'}</td><td>${t.driver_name || 'Aguardando'}</td><td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${t.pickup_address||''}">${(t.pickup_address||'').substring(0,25)}</td><td>${getStatusBadge(t.status)}</td><td><strong>${formatPrice(t.price)}</strong></td></tr>`;
+                    }
+                    html += '</tbody></table>';
+                    activeContainer.innerHTML = html;
+                } else {
+                    activeContainer.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>Nenhuma viagem em andamento.</p></div>`;
+                }
+
+                const recentContainer = document.getElementById('recentTripsList');
+                if (trips.recent_trips && trips.recent_trips.length > 0) {
+                    let html = `<table><thead><tr><th>Hora</th><th>Passageiro</th><th>Motorista</th><th>Categoria</th><th>Valor</th></tr></thead><tbody>`;
+                    for (const t of trips.recent_trips) {
+                        html += `<tr><td>${t.completed_at || '-'}</td><td>${t.passenger_name || '-'}</td><td>${t.driver_name || '-'}</td><td>${t.category || '-'}</td><td><strong>${formatPrice(t.price)}</strong></td></tr>`;
+                    }
+                    html += '</tbody></table>';
+                    recentContainer.innerHTML = html;
+                } else {
+                    recentContainer.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>Nenhuma viagem concluída.</p></div>`;
+                }
+            }
+        }
+
+        function showAlert(message) {
+            const alert = document.getElementById('alertFlash');
+            alert.textContent = message;
+            alert.style.display = 'block';
+            setTimeout(() => { alert.style.display = 'none'; }, 3000);
+        }
+
+        refreshDashboard();
+        setInterval(refreshDashboard, REFRESH_INTERVAL);
+        console.log('🟢 METY Dashboard - Auto-refresh (10s)');
+    </script>
+</body>
+</html>

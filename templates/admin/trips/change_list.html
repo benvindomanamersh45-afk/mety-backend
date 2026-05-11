@@ -1,0 +1,209 @@
+{% extends "admin/change_list.html" %}
+{% load static %}
+
+{% block content %}
+    {% if show_financial %}
+    <style>
+        .financial-dashboard {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            color: white;
+        }
+        .financial-dashboard h2 {
+            color: #fbbf24 !important;
+            font-size: 22px;
+            margin-bottom: 20px;
+            padding-bottom: 0;
+            border: none;
+        }
+        .fin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .fin-stat {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 18px;
+        }
+        .fin-stat .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+            margin-bottom: 6px;
+            color: #e2e8f0;
+        }
+        .fin-stat .value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #10b981;
+        }
+        .fin-stat .sub {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 4px;
+            color: #cbd5e1;
+        }
+        
+        /* ===== TABELA DE FRANQUIAS COM COR ESCURA ===== */
+        .franchise-table-wrapper {
+            background: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 15px;
+            border: 1px solid #334155;
+        }
+        .franchise-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .franchise-table th {
+            padding: 14px 15px;
+            text-align: left;
+            background: #0f172a;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            border-bottom: 2px solid #334155;
+            font-weight: 700;
+        }
+        .franchise-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+            font-size: 14px;
+            color: #f1f5f9;
+            font-weight: 500;
+            background: #1e293b;
+        }
+        .franchise-table tr:last-child td {
+            border-bottom: none;
+        }
+        .franchise-table tr:hover td {
+            background: #273548;
+        }
+        .franchise-table strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
+        .highlight {
+            color: #10b981 !important;
+            font-weight: 700 !important;
+        }
+        .text-gold {
+            color: #fbbf24 !important;
+            font-weight: 600;
+        }
+        .text-muted {
+            color: #94a3b8 !important;
+        }
+        .badge-active {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+    </style>
+
+    <div class="financial-dashboard">
+        <h2>💰 Painel Financeiro - METY</h2>
+        
+        <div class="fin-stats">
+            <div class="fin-stat">
+                <div class="label">🏢 Total Franquias</div>
+                <div class="value">{{ franchises_data|length }}</div>
+            </div>
+            <div class="fin-stat">
+                <div class="label">🚗 Viagens Hoje</div>
+                <div class="value">{{ today_count }}</div>
+                <div class="sub">{{ today_active }} em andamento</div>
+            </div>
+            <div class="fin-stat">
+                <div class="label">💰 Ganhos Hoje</div>
+                <div class="value">{{ today_earnings|floatformat:0 }} Kz</div>
+            </div>
+            <div class="fin-stat">
+                <div class="label">📅 Ganhos Semana</div>
+                <div class="value">{{ week_earnings|floatformat:0 }} Kz</div>
+                <div class="sub">{{ week_count }} viagens</div>
+            </div>
+            <div class="fin-stat">
+                <div class="label">📆 Ganhos Mês</div>
+                <div class="value">{{ month_earnings|floatformat:0 }} Kz</div>
+                <div class="sub">{{ month_count }} viagens</div>
+            </div>
+            <div class="fin-stat">
+                <div class="label">🏆 Total Histórico</div>
+                <div class="value">{{ total_earnings|floatformat:0 }} Kz</div>
+                <div class="sub">{{ total_completed }} concluídas</div>
+            </div>
+        </div>
+
+        <div class="fin-stats">
+            <div class="fin-stat">
+                <div class="label">🔵 Económico Hoje</div>
+                <div class="value">{{ economic_earnings|floatformat:0 }} Kz</div>
+                <div class="sub">{{ economic_count }} viagens</div>
+            </div>
+            <div class="fin-stat">
+                <div class="label">🟢 Conforto Hoje</div>
+                <div class="value">{{ comfort_earnings|floatformat:0 }} Kz</div>
+                <div class="sub">{{ comfort_count }} viagens</div>
+            </div>
+            <div class="fin-stat">
+                <div class="label">🟠 Premium Hoje</div>
+                <div class="value">{{ premium_earnings|floatformat:0 }} Kz</div>
+                <div class="sub">{{ premium_count }} viagens</div>
+            </div>
+            <div class="fin-stat">
+                <div class="label">💸 Comissão Total</div>
+                <div class="value">{{ total_commission|floatformat:0 }} Kz</div>
+                <div class="sub">das franquias</div>
+            </div>
+        </div>
+
+        <h2 style="font-size:18px; margin-top:20px;">🏢 Ganhos por Franquia</h2>
+        <div class="franchise-table-wrapper">
+            <table class="franchise-table">
+                <thead>
+                    <tr>
+                        <th>Franquia</th>
+                        <th>Cidade</th>
+                        <th>Comissão</th>
+                        <th>Hoje</th>
+                        <th>Semana</th>
+                        <th>Mês</th>
+                        <th>Total</th>
+                        <th>Ativas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in franchises_data %}
+                    <tr>
+                        <td><strong>{{ f.name }}</strong></td>
+                        <td>{{ f.city }}</td>
+                        <td class="text-gold">{{ f.commission }}%</td>
+                        <td class="highlight">{{ f.today_earnings|floatformat:0 }} Kz</td>
+                        <td>{{ f.week_earnings|floatformat:0 }} Kz</td>
+                        <td>{{ f.month_earnings|floatformat:0 }} Kz</td>
+                        <td><strong>{{ f.total_earnings|floatformat:0 }} Kz</strong></td>
+                        <td>{% if f.active_count > 0 %}<span class="badge-active">🟢 {{ f.active_count }}</span>{% else %}<span class="text-muted">-</span>{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {{ block.super }}
+{% endblock %}

@@ -1,0 +1,243 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    :root {
+        --primary: #00b894;
+        --secondary: #00cec9;
+        --accent: #fdcb6e;
+        --primary-fg: #fff;
+        --body-fg: #333;
+        --body-bg: #fff;
+        --body-quiet-color: #666;
+        --body-loud-color: #000;
+        --header-color: #00b894;
+        --header-branding-color: #fff;
+        --breadcrumbs-fg: #00b894;
+        --breadcrumbs-link-fg: #fff;
+        --breadcrumbs-bg: #00cec9;
+        --link-fg: #00b894;
+        --link-hover-color: #00cec9;
+        --link-selected-fg: #fdcb6e;
+        --hairline-color: #e8e8e8;
+        --border-color: #ccc;
+        --error-fg: #d32f2f;
+        --message-success-bg: #d4edda;
+        --message-warning-bg: #fff3cd;
+        --message-error-bg: #f8d7da;
+        --darkened-bg: #f8f8f8;
+        --selected-bg: #e4e4e4;
+        --selected-row: #ffc;
+        --button-fg: #fff;
+        --button-bg: #00b894;
+        --button-hover-bg: #00cec9;
+        --default-button-bg: #00b894;
+        --default-button-hover-bg: #00cec9;
+        --close-button-bg: #f44336;
+        --close-button-hover-bg: #d32f2f;
+        --delete-button-bg: #f44336;
+        --delete-button-hover-bg: #d32f2f;
+        --object-tools-fg: #fff;
+        --object-tools-bg: #00b894;
+        --object-tools-hover-bg: #00cec9;
+    }
+    
+    body.login {
+        background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+    }
+    
+    #container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 450px;
+        width: 90%;
+        padding: 40px;
+        margin: 20px;
+    }
+    
+    #header {
+        background: transparent;
+        color: #00b894;
+        padding: 0 0 20px 0;
+        border-bottom: 2px solid #00b894;
+        margin-bottom: 30px;
+    }
+    
+    #header h1 {
+        font-size: 28px;
+        font-weight: 800;
+        margin: 0;
+        text-align: center;
+        color: #00b894;
+    }
+    
+    .login #content {
+        padding: 0;
+    }
+    
+    .form-row {
+        margin-bottom: 20px;
+    }
+    
+    .form-row label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+        display: block;
+    }
+    
+    .form-row input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 16px;
+        transition: all 0.3s;
+    }
+    
+    .form-row input:focus {
+        border-color: #00b894;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.1);
+    }
+    
+    .submit-row {
+        text-align: center;
+        margin-top: 30px;
+    }
+    
+    .submit-row input {
+        background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        color: white;
+        border: none;
+        padding: 14px 40px;
+        border-radius: 50px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.3s, box-shadow 0.3s;
+        width: 100%;
+    }
+    
+    .submit-row input:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 184, 148, 0.3);
+    }
+    
+    .errornote {
+        background: #f8d7da;
+        color: #d32f2f;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border: 1px solid #f5c6cb;
+    }
+    
+    .password-reset-link {
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .password-reset-link a {
+        color: #00b894;
+        text-decoration: none;
+        font-size: 14px;
+    }
+    
+    .password-reset-link a:hover {
+        text-decoration: underline;
+    }
+    
+    .brand-logo {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    .brand-logo i {
+        font-size: 60px;
+        color: #00b894;
+        background: rgba(0, 184, 148, 0.1);
+        padding: 20px;
+        border-radius: 50%;
+    }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+
+{% block usertools %}{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block nav-sidebar %}{% endblock %}
+
+{% block content-title %}{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <div class="brand-logo">
+        <i class="fas fa-car"></i>
+    </div>
+    
+    <form action="{{ app_path }}" method="post" id="login-form">
+        {% csrf_token %}
+        
+        {% if form.errors %}
+        <div class="errornote">
+            <i class="fas fa-exclamation-circle"></i>
+            {% if form.errors.items|length == 1 %}
+                {% translate "Por favor, corrija o erro abaixo." %}
+            {% else %}
+                {% translate "Por favor, corrija os erros abaixo." %}
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+        <div class="errornote">
+            <i class="fas fa-exclamation-circle"></i>
+            {{ error }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        
+        <div class="form-row">
+            <label for="id_username">{% translate 'Usuário:' %}</label>
+            {{ form.username.errors }}
+            <input type="text" name="username" id="id_username" placeholder="Digite seu usuário" required>
+        </div>
+        
+        <div class="form-row">
+            <label for="id_password">{% translate 'Senha:' %}</label>
+            {{ form.password.errors }}
+            <input type="password" name="password" id="id_password" placeholder="Digite sua senha" required>
+        </div>
+        
+        <div class="submit-row">
+            <input type="submit" value="{% translate 'Entrar' %}">
+        </div>
+        
+        <input type="hidden" name="next" value="{{ next }}">
+    </form>
+    
+   <div class="password-reset-link">
+        <a href="#" onclick="alert('Contacte o administrador do sistema para redefinir sua senha.'); return false;">
+            <i class="fas fa-key"></i> {% translate 'Esqueceu sua senha?' %}
+        </a>
+    </div>
+
+</div>
+{% endblock %}

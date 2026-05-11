@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard METY</title>
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; color: white; }
+        .container { padding: 20px; max-width: 1400px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: 20px; padding: 25px 30px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; box-shadow: 0 10px 40px rgba(102,126,234,0.3); }
+        .header h1 { font-size: 26px; font-weight: 800; margin: 0; }
+        .header .user-info { font-size: 14px; opacity: 0.9; }
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .btn { padding: 10px 18px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 13px; transition: all 0.3s; border: none; cursor: pointer; color: white; }
+        .btn-logout { background: rgba(239,68,68,0.8); }
+        .btn-logout:hover { background: #dc2626; }
+        .btn-admin { background: rgba(255,255,255,0.2); }
+        .btn-admin:hover { background: rgba(255,255,255,0.3); }
+        .live { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 20px; font-size: 12px; }
+        .live-dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(34,197,94,0.7)} 70%{box-shadow:0 0 0 8px rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 22px; transition: transform 0.3s; }
+        .stat:hover { transform: translateY(-3px); }
+        .stat .icon { font-size: 24px; margin-bottom: 8px; }
+        .stat .value { font-size: 28px; font-weight: 800; }
+        .stat .label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; margin-top: 4px; }
+        .stat .sub { font-size: 10px; opacity: 0.5; margin-top: 2px; }
+        .section-title { font-size: 18px; font-weight: 700; margin: 25px 0 12px 0; }
+        .card { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 20px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13px; color: #e2e8f0; }
+        th { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.6; background: rgba(255,255,255,0.02); }
+        tr:hover { background: rgba(255,255,255,0.03); }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 15px; font-size: 10px; font-weight: 600; }
+        .badge-green { background: rgba(16,185,129,0.2); color: #10b981; }
+        .badge-red { background: rgba(239,68,68,0.2); color: #ef4444; }
+        .badge-blue { background: rgba(59,130,246,0.2); color: #60a5fa; }
+        .badge-purple { background: rgba(139,92,246,0.2); color: #a78bfa; }
+        .badge-yellow { background: rgba(245,158,11,0.2); color: #fbbf24; }
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .actions a { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 12px 20px; border-radius: 12px; text-decoration: none; font-weight: 600; font-size: 13px; transition: all 0.3s; }
+        .actions a:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+        .footer { font-size: 10px; opacity: 0.4; text-align: right; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>🚀 METY - Dashboard</h1>
+                <div class="user-info">Bem-vindo, <strong>{{ user.full_name }}</strong></div>
+            </div>
+            <div class="header-actions">
+                <div class="live"><div class="live-dot"></div> Ao Vivo <span style="font-size:10px;opacity:0.7;" id="lastUpdate"></span></div>
+                {% if user.is_superuser %}<a href="/admin/" class="btn btn-admin">⚙️ Admin</a>{% endif %}
+                <a href="/admin/logout/" class="btn btn-logout">🚪 Sair</a>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat"><div class="icon">🏢</div><div class="value" id="totalFranchises">-</div><div class="label">Franquias</div><div class="sub" id="activeFranchises"></div></div>
+            <div class="stat"><div class="icon">👥</div><div class="value" id="totalDrivers">-</div><div class="label">Motoristas</div><div class="sub" id="activeDrivers"></div></div>
+            <div class="stat"><div class="icon">🧑</div><div class="value" id="totalPassengers">-</div><div class="label">Passageiros</div></div>
+            <div class="stat"><div class="icon">🚙</div><div class="value" id="totalVehicles">-</div><div class="label">Veículos</div><div class="sub" id="activeVehicles"></div></div>
+            <div class="stat"><div class="icon">🚗</div><div class="value" id="todayCompleted">-</div><div class="label">Viagens Hoje</div><div class="sub" id="activeTrips"></div></div>
+            <div class="stat"><div class="icon">💰</div><div class="value" id="todayEarnings">-</div><div class="label">Ganhos Hoje</div><div class="sub" id="monthEarnings"></div></div>
+        </div>
+
+        <div class="section-title">📋 Últimas Viagens</div>
+        <div class="card"><div id="recentTrips"><p style="text-align:center;opacity:0.5;">Carregando...</p></div></div>
+
+        <div class="section-title">🏢 Franquias</div>
+        <div class="card"><div id="franchisesList"><p style="text-align:center;opacity:0.5;">Carregando...</p></div></div>
+
+        <div class="section-title">⚡ Ações</div>
+        <div class="actions">
+            {% if user.is_superuser %}<a href="/admin/franchises/franchise/">🏢 Franquias</a>{% endif %}
+            {% if user.is_superuser %}<a href="/admin/users/user/">👥 Usuários</a>{% endif %}
+            <a href="/admin/trips/trip/">🚗 Viagens</a>
+            <a href="/admin/fleet/vehicle/">🚙 Veículos</a>
+            <a href="/api/franchises/dashboard/">📊 Painel Franquia</a>
+            <a href="/api/franchises/financial/">💰 Financeiro</a>
+        </div>
+
+        <div class="footer" id="footer">Painel METY v1.0</div>
+    </div>
+
+    <script>
+        async function load() {
+            try {
+                const r = await fetch('/api/admin-stats/');
+                if (!r.ok) throw new Error('Erro');
+                const d = await r.json();
+                document.getElementById('totalFranchises').textContent = d.total_franchises||0;
+                document.getElementById('activeFranchises').textContent = (d.active_franchises||0)+' ativas';
+                document.getElementById('totalDrivers').textContent = d.total_drivers||0;
+                document.getElementById('activeDrivers').textContent = (d.active_drivers||0)+' ativos';
+                document.getElementById('totalPassengers').textContent = d.total_passengers||0;
+                document.getElementById('totalVehicles').textContent = d.total_vehicles||0;
+                document.getElementById('activeVehicles').textContent = (d.active_vehicles||0)+' disponíveis';
+                document.getElementById('todayCompleted').textContent = d.today_completed||0;
+                document.getElementById('activeTrips').textContent = (d.active_trips||0)+' em andamento';
+                document.getElementById('todayEarnings').textContent = (d.today_earnings||0).toLocaleString('pt-AO')+' Kz';
+                document.getElementById('monthEarnings').textContent = (d.month_earnings||0).toLocaleString('pt-AO')+' Kz mês';
+                if(d.recent_trips&&d.recent_trips.length>0){let h='<table><thead><tr><th>ID</th><th>Passageiro</th><th>Motorista</th><th>Franquia</th><th>Valor</th><th>Status</th></tr></thead><tbody>';for(const t of d.recent_trips){h+=`<tr><td>#${t.id}</td><td>${t.passenger}</td><td>${t.driver}</td><td>${t.franchise}</td><td><strong>${(t.price||0).toLocaleString('pt-AO')} Kz</strong></td><td>${b(t.status)}</td></tr>`}h+='</tbody></table>';document.getElementById('recentTrips').innerHTML=h}else{document.getElementById('recentTrips').innerHTML='<p style="text-align:center;opacity:0.5;">Nenhuma viagem.</p>'}
+                if(d.franchises&&d.franchises.length>0){let h='<table><thead><tr><th>Nome</th><th>Cidade</th><th>Motoristas</th><th>Comissão</th><th>Status</th></tr></thead><tbody>';for(const f of d.franchises){h+=`<tr><td><strong>${f.name}</strong></td><td>${f.city||'-'}</td><td>${f.drivers_count||0}</td><td>${f.commission_rate||0}%</td><td><span class="badge ${f.is_active?'badge-green':'badge-red'}">${f.is_active?'Ativa':'Inativa'}</span></td></tr>`}h+='</tbody></table>';document.getElementById('franchisesList').innerHTML=h}else{document.getElementById('franchisesList').innerHTML='<p style="text-align:center;opacity:0.5;">Nenhuma franquia.</p>'}
+                const t = new Date().toLocaleTimeString('pt-AO');
+                document.getElementById('lastUpdate').textContent = t;
+                document.getElementById('footer').textContent = 'Painel METY v1.0 | '+t;
+            } catch(e) { console.error(e); }
+        }
+        function b(s) {
+            const m = {'Solicitada':'badge-blue','Aceita':'badge-purple','Em andamento':'badge-yellow','Concluída':'badge-green','Cancelada':'badge-red'};
+            return `<span class="badge ${m[s]||''}">${s||'-'}</span>`;
+        }
+        load();
+        setInterval(load, 10000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }} | METY Admin{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">🚀 METY - Painel de Controle</a>
+</h1>
+{% endblock %}
+
+{% block nav-global %}
+<div style="display: inline-block; margin-left: 20px;">
+    <a href="{% url 'admin:app_list' 'trips' %}" style="color: #f5dd5d; margin-right: 15px; font-weight: 600;">📋 Viagens</a>
+    <a href="{% url 'admin:trips_trip_changelist' %}" style="color: #10b981; margin-right: 15px; font-weight: 600;">💰 Financeiro</a>
+    <a href="/api/franchises/dashboard/" style="color: #a78bfa; font-weight: 600;">📊 Painel Franquia</a>
+</div>
+{% endblock %}

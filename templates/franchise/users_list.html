@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuários - {{ franchise.name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .app-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 280px; background: white; box-shadow: 2px 0 10px rgba(0,0,0,0.1); position: fixed; height: 100vh; overflow-y: auto; z-index: 100; }
+        .sidebar-header { padding: 25px; text-align: center; border-bottom: 1px solid #eee; }
+        .sidebar-header h2 { color: #333; font-size: 22px; }
+        .sidebar-header h2 span { color: #667eea; }
+        .franchise-info-sidebar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 15px; padding: 15px; border-radius: 12px; text-align: center; }
+        .franchise-info-sidebar .franchise-name { color: white; font-weight: bold; font-size: 16px; }
+        .nav-menu { flex: 1; padding: 15px; }
+        .nav-item { display: flex; align-items: center; padding: 12px 15px; margin-bottom: 8px; border-radius: 10px; color: #555; text-decoration: none; transition: all 0.3s; }
+        .nav-item:hover { background: #f0f0f0; }
+        .nav-item.active { background: #667eea; color: white; }
+        .nav-item .nav-icon { width: 24px; margin-right: 12px; font-size: 18px; }
+        .sidebar-footer { padding: 20px; border-top: 1px solid #eee; }
+        .btn-logout { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; background: #ef4444; color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 14px; }
+        .main-content { flex: 1; margin-left: 280px; padding: 20px; }
+        .header { background: white; border-radius: 15px; padding: 20px 30px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .header h1 { color: #333; font-size: 24px; }
+        .btn-primary { background: #667eea; color: white; padding: 10px 20px; border-radius: 10px; text-decoration: none; font-weight: 600; }
+        .alert { padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+        .alert-success { background: #d1fae5; color: #065f46; }
+        .alert-error { background: #fee2e2; color: #991b1b; }
+        .card { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
+        th { background: #f8f9fa; color: #333; font-weight: 600; font-size: 12px; text-transform: uppercase; }
+        tr:hover { background: #f8f9fa; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .badge-active { background: #d1fae5; color: #065f46; }
+        .badge-inactive { background: #fee2e2; color: #991b1b; }
+        .badge-admin { background: #ede9fe; color: #6d28d9; }
+        .badge-manager { background: #fef3c7; color: #92400e; }
+        .badge-viewer { background: #e0e7ff; color: #3730a3; }
+        .badge-owner { background: #fce7f3; color: #9d174d; }
+        .btn-sm { padding: 6px 14px; border-radius: 8px; font-size: 12px; text-decoration: none; cursor: pointer; border: none; }
+        .btn-toggle { background: #f59e0b; color: white; }
+        .btn-back { color: #667eea; text-decoration: none; font-weight: 600; }
+        .empty-state { text-align: center; padding: 40px; color: #999; }
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .sidebar-header h2, .franchise-info-sidebar, .nav-item span, .sidebar-footer span { display: none; }
+            .main-content { margin-left: 60px; padding: 10px; }
+            .nav-item { justify-content: center; padding: 12px; }
+            .nav-item .nav-icon { margin-right: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="sidebar-header"><h2>METY <span>Franquia</span></h2></div>
+            <div class="franchise-info-sidebar"><div class="franchise-name">{{ franchise.name }}</div></div>
+            <div class="nav-menu">
+                <a href="/api/franchises/dashboard/" class="nav-item"><span class="nav-icon">📊</span> <span>Dashboard</span></a>
+                <a href="/api/franchises/drivers/" class="nav-item"><span class="nav-icon">👥</span> <span>Motoristas</span></a>
+                <a href="/api/franchises/vehicles/" class="nav-item"><span class="nav-icon">🚗</span> <span>Veículos</span></a>
+                <a href="/api/franchises/approvals/" class="nav-item"><span class="nav-icon">✅</span> <span>Aprovações</span></a>
+                <a href="/api/franchises/users/" class="nav-item active"><span class="nav-icon">👤</span> <span>Usuários</span></a>
+                <a href="/api/franchises/financial/" class="nav-item"><span class="nav-icon">💰</span> <span>Financeiro</span></a>
+                <a href="/api/franchises/associate/" class="nav-item"><span class="nav-icon">🔗</span> <span>Associar</span></a>
+            </div>
+            <div class="sidebar-footer">
+                <form action="/api/franchises/logout/" method="post">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                    <button type="submit" class="btn-logout">🚪 <span>Sair</span></button>
+                </form>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <a href="/api/franchises/dashboard/" class="btn-back">← Voltar</a>
+            <div class="header">
+                <h1>👤 Usuários da <span>{{ franchise.name }}</span></h1>
+                <a href="/api/franchises/users/create/" class="btn-primary">+ Novo Usuário</a>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% endif %}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="card">
+                {% if franchise_users %}
+                <table>
+                    <thead>
+                        <tr><th>Nome</th><th>Telefone</th><th>Função</th><th>Status</th><th>Data</th><th>Ações</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for u in franchise_users %}
+                        <tr>
+                            <td><strong>{{ u.user.full_name }}</strong></td>
+                            <td>{{ u.user.phone }}</td>
+                            <td>
+                                {% if u.role == 'OWNER' %}<span class="badge badge-owner">👑 Dono</span>
+                                {% elif u.role == 'ADMIN' %}<span class="badge badge-admin">⭐ Admin</span>
+                                {% elif u.role == 'MANAGER' %}<span class="badge badge-manager">📋 Gerente</span>
+                                {% else %}<span class="badge badge-viewer">👁️ Visualizador</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if u.is_active %}<span class="badge badge-active">Ativo</span>
+                                {% else %}<span class="badge badge-inactive">Inativo</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ u.created_at|date:'d/m/Y' }}</td>
+                            <td>
+                                <a href="/api/franchises/users/{{ u.id }}/toggle/" class="btn-sm btn-toggle" onclick="return confirm('Tem certeza?')">
+                                    {% if u.is_active %}Desativar{% else %}Ativar{% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">
+                    <p style="font-size: 48px;">👤</p>
+                    <p style="font-size: 18px;">Nenhum usuário cadastrado</p>
+                    <a href="/api/franchises/users/create/" class="btn-primary" style="display:inline-block;margin-top:15px;">Cadastrar Primeiro Usuário</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
