@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motoristas - {{ franchise.name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .header h1 span {
+            color: #667eea;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 12px;
+            display: inline-block;
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 12px;
+            display: inline-block;
+        }
+        
+        table {
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8f9fa;
+        }
+        
+        .status-active {
+            color: #10b981;
+            font-weight: 600;
+        }
+        
+        .status-inactive {
+            color: #ef4444;
+            font-weight: 600;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            color: #10b981;
+        }
+        
+        .back-link {
+            margin-top: 20px;
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Motoristas da <span>{{ franchise.name }}</span></h1>
+            <a href="/api/franchises/drivers/create/" class="btn-primary">+ Novo Motorista</a>
+        </div>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Telefone</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Veículo</th>
+                    <th>Viagens</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for driver in drivers %}
+                <tr>
+                    <td>{{ driver.full_name }}</td>
+                    <td>{{ driver.phone }}</td>
+                    <td>{{ driver.email|default:"-" }}</td>
+                    <td>
+                        {% if driver.is_active %}
+                            <span class="status-active">✅ Ativo</span>
+                        {% else %}
+                            <span class="status-inactive">❌ Inativo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if driver.vehicle %}
+                            {{ driver.vehicle.plate_number }}<br>
+                            <small>{{ driver.vehicle.brand }} {{ driver.vehicle.model }}</small>
+                        {% else %}
+                            <span style="color: #999;">Sem veículo</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ driver.total_trips }}</td>
+                    <td>
+                        <a href="/api/franchises/drivers/{{ driver.id }}/toggle/" class="{% if driver.is_active %}btn-danger{% else %}btn-success{% endif %}">
+                            {% if driver.is_active %}Desativar{% else %}Ativar{% endif %}
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center;">Nenhum motorista cadastrado. <a href="/api/franchises/drivers/create/">Clique aqui para cadastrar</a>.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <a href="/api/franchises/dashboard/" class="back-link">← Voltar para Dashboard</a>
+    </div>
+</body>
+</html>

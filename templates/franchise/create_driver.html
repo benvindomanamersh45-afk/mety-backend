@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar Motorista - {{ franchise.name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+        
+        .header h1 span {
+            color: #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-secondary {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-error {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .row .form-group {
+            flex: 1;
+        }
+        
+        .info {
+            background: #e0e7ff;
+            color: #4f46e5;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>Cadastrar <span>Motorista</span></h1>
+                <p>{{ franchise.name }}</p>
+            </div>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <div class="info">
+                <strong>ℹ️ Informações:</strong> O motorista pode ser associado a um veículo agora ou depois.
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="form-group">
+                        <label>Primeiro Nome *</label>
+                        <input type="text" name="first_name" required placeholder="João">
+                    </div>
+                    <div class="form-group">
+                        <label>Último Nome *</label>
+                        <input type="text" name="last_name" required placeholder="Silva">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Telefone *</label>
+                    <input type="tel" name="phone" required placeholder="+244923000001">
+                </div>
+                
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" placeholder="motorista@exemplo.com">
+                </div>
+                
+                <div class="form-group">
+                    <label>Senha *</label>
+                    <input type="password" name="password" required placeholder="••••••">
+                </div>
+                
+                <div class="form-group">
+                    <label>Associar a Veículo (opcional)</label>
+                    <select name="vehicle_id">
+                        <option value="">-- Nenhum veículo --</option>
+                        {% for vehicle in available_vehicles %}
+                            <option value="{{ vehicle.id }}">{{ vehicle.plate_number }} - {{ vehicle.brand }} {{ vehicle.model }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-primary">Cadastrar Motorista</button>
+                
+                <a href="/api/franchises/drivers/" class="btn-secondary">← Voltar</a>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

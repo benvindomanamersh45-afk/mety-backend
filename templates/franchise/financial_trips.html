@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viagens - {{ franchise.name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .header h1 { color: #333; }
+        .header h1 span { color: #667eea; }
+        
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item { flex: 1; text-align: center; }
+        .stat-label { font-size: 12px; color: #666; }
+        .stat-number { font-size: 24px; font-weight: bold; color: #333; }
+        
+        .filter-bar {
+            background: white;
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        table {
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; }
+        
+        .badge-completed { background: #10b981; color: white; padding: 3px 8px; border-radius: 20px; font-size: 11px; }
+        
+        .back-link {
+            margin-top: 20px;
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 768px) {
+            table, thead, tbody, th, td, tr { display: block; }
+            tr { margin-bottom: 15px; border: 1px solid #eee; border-radius: 10px; }
+            td { text-align: right; padding-left: 50%; position: relative; }
+            td::before { content: attr(data-label); position: absolute; left: 12px; width: 45%; text-align: left; font-weight: bold; }
+            th { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Viagens <span>{{ franchise.name }}</span></h1>
+            <a href="/api/franchises/financial/" class="back-link" style="background: #667eea; padding: 8px 16px; border-radius: 8px;">← Voltar</a>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-label">Total de Viagens</div>
+                <div class="stat-number">{{ total_trips }}</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Faturamento Total</div>
+                <div class="stat-number">{{ total_earnings|floatformat:0 }} Kz</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Comissão ({{ commission_rate }}%)</div>
+                <div class="stat-number">{{ commission_amount|floatformat:0 }} Kz</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Líquido da Franquia</div>
+                <div class="stat-number">{{ franchise_net|floatformat:0 }} Kz</div>
+            </div>
+        </div>
+        
+        <div class="filter-bar">
+            <a href="?period=all" class="filter-btn {% if period == 'all' %}active{% endif %}">📅 Todas</a>
+            <a href="?period=today" class="filter-btn {% if period == 'today' %}active{% endif %}">📆 Hoje</a>
+            <a href="?period=week" class="filter-btn {% if period == 'week' %}active{% endif %}">📊 Última Semana</a>
+            <a href="?period=month" class="filter-btn {% if period == 'month' %}active{% endif %}">📈 Último Mês</a>
+        </div>
+        
+        <table>
+            <thead>
+                <tr><th>Data</th><th>Passageiro</th><th>Origem</th><th>Destino</th><th>Categoria</th><th>Valor</th></tr>
+            </thead>
+            <tbody>
+                {% for trip in trips %}
+                <tr>
+                    <td data-label="Data">{{ trip.completed_at|date:"d/m/Y H:i"|default:"-" }}</td>
+                    <td data-label="Passageiro">{{ trip.passenger.full_name|default:"-" }}</td>
+                    <td data-label="Origem">{{ trip.pickup_address|truncatechars:30|default:"-" }}</td>
+                    <td data-label="Destino">{{ trip.destination_address|truncatechars:30|default:"-" }}</td>
+                    <td data-label="Categoria">{{ trip.get_category_display|default:"-" }}</td>
+                    <td data-label="Valor">{{ trip.price|floatformat:0 }} Kz</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align: center;">Nenhuma viagem encontrada</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

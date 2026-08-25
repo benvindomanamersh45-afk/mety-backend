@@ -1,0 +1,22 @@
+{
+    "within_saurimo": {
+        "ECONOMIC": 1500,
+        "COMFORT": 2500,
+        "PREMIUM": 4000
+    },
+    "saurimo_to_cassengo": {
+        "ECONOMIC": 7000,
+        "COMFORT": 11000,
+        "PREMIUM": 16000
+    },
+    "saurimo_to_muangueji": {
+        "ECONOMIC": 8000,
+        "COMFORT": 12000,
+        "PREMIUM": 18000
+    },
+    "cassengo_to_muangueji": {
+        "ECONOMIC": 9000,
+        "COMFORT": 14000,
+        "PREMIUM": 20000
+    }
+}

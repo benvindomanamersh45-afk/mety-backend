@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% load static i18n %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Katokampos Admin') }}{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+        <i class="fas fa-car" style="margin-right: 10px;"></i>
+        {{ site_header|default:_('Katokampos') }}
+    </a>
+</h1>
+{% endblock %}
+
+{% block userlinks %}
+    {% if user.is_active and user.is_staff %}
+        <form id="logout-form" method="post" action="{% url 'admin_logout' %}" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" style="background: none; border: none; color: #ff6b6b; cursor: pointer; margin-left: 10px; font-size: 14px;">
+                <i class="fas fa-sign-out-alt"></i> {% translate 'Sair' %}
+            </button>
+        </form>
+    {% endif %}
+    {{ block.super }}
+{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        #logout-form button:hover {
+            text-decoration: underline;
+            opacity: 0.8;
+        }
+        
+        #site-name a {
+            color: white !important;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 800;
+        }
+        
+        #site-name a:hover {
+            color: #fdcb6e !important;
+        }
+    </style>
+{% endblock %}
